@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>20ne Studio</title>
+  <link rel="icon" type="image/png" href="logo.png.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #080808;
+      --off-black: #0f0f0f;
+      --card: #141414;
+      --border: #1e1e1e;
+      --gold: #C9A84C;
+      --gold-light: #e8c870;
+      --white: #f5f2ee;
+      --muted: #6b6b6b;
+      --accent: #C9A84C;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CUSTOM CURSOR */
+    .cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background 0.2s;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(201, 168, 76, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease-out, width 0.3s, height 0.3s;
+    }
+    body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 14px; height: 14px; }
+    body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 50px; height: 50px; }
+
+    /* NOISE TEXTURE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: -50px; left: 0; right: 0; 
+      z-index: 100;
+      padding: 28px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+    }
+    .nav-logo img {
+      height: 200px;
+      width: auto;
+      object-fit: contain;
+    }
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 10px 24px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: none;
+      text-decoration: none;
+      transition: background 0.3s, color 0.3s;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--black); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 60px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 40%, rgba(201,168,76,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 50%),
+        var(--black);
+    }
+    .hero-line {
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.15) 30%, rgba(201,168,76,0.15) 70%, transparent);
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.2s forwards;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 40px; height: 1px;
+      background: var(--gold);
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(80px, 14vw, 200px);
+      line-height: 0.9;
+      letter-spacing: -2px;
+      position: relative;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.4s forwards;
+    }
+    .hero-title .outline {
+      -webkit-text-stroke: 1px rgba(245,242,238,0.2);
+      color: transparent;
+    }
+    .hero-title .gold { color: var(--gold); }
+
+    .hero-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 40px;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.7s forwards;
+    }
+    .hero-tagline {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(16px, 2vw, 22px);
+      color: rgba(245,242,238,0.6);
+      max-width: 380px;
+      line-height: 1.5;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 48px;
+    }
+    .stat-item { text-align: right; }
+    .stat-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 42px;
+      color: var(--gold);
+      display: block;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.2s forwards;
+    }
+    .scroll-indicator span {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease infinite;
+    }
+
+    /* MARQUEE */
+    .marquee-section {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      overflow: hidden;
+      background: var(--off-black);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      animation: marquee 25s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 15px;
+      letter-spacing: 4px;
+      color: var(--muted);
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .marquee-item .dot {
+      width: 4px; height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* SECTION COMMONS */
+    section { padding: 120px 60px; }
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .section-label::before {
+      content: '';
+      width: 30px; height: 1px;
+      background: var(--gold);
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 6vw, 90px);
+      line-height: 0.95;
+      letter-spacing: 1px;
+      margin-bottom: 60px;
+    }
+
+    /* WORK / PORTFOLIO - VIDEO PLAYER STYLES */
+    .work-section { background: var(--off-black); }
+    .work-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .work-item {
+      position: relative;
+      overflow: hidden;
+      background: var(--card);
+      cursor: none;
+      border-radius: 8px;
+    }
+    .work-item.featured {
+      grid-column: 1 / -1;
+    }
+    .video-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: var(--card);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .video-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 8px;
+    }
+    .video-thumbnail {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-thumbnail::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(8,8,8,0.4);
+      transition: background 0.3s ease;
+    }
+    .video-thumbnail:hover::before {
+      background: rgba(8,8,8,0.2);
+    }
+    .video-thumbnail:hover {
+      transform: scale(1.02);
+    }
+    .play-button {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease, background 0.3s ease;
+      z-index: 2;
+    }
+    .play-button::after {
+      content: '';
+      width: 0;
+      height: 0;
+      border-left: 24px solid var(--black);
+      border-top: 14px solid transparent;
+      border-bottom: 14px solid transparent;
+      margin-left: 6px;
+    }
+    .video-thumbnail:hover .play-button {
+      transform: scale(1.1);
+      background: var(--gold-light);
+    }
+    .video-duration {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(8,8,8,0.8);
+      padding: 6px 12px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      border-radius: 4px;
+      color: var(--white);
+      z-index: 2;
+    }
+    .work-item-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0.5) 50%, transparent 100%);
+      padding: 30px;
+      pointer-events: none;
+    }
+    .work-tag {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .work-title-overlay {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+    }
+
+    /* SERVICES */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .service-card {
+      background: var(--off-black);
+      padding: 48px 36px;
+      transition: background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .service-card:hover::after { transform: scaleX(1); }
+    .service-card:hover { background: #111; }
+    .service-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 64px;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 20px;
+      transition: color 0.3s;
+    }
+    .service-card:hover .service-number { color: rgba(201,168,76,0.15); }
+    .service-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      color: var(--white);
+    }
+    .service-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--muted);
+      font-weight: 300;
+    }
+    .service-arrow {
+      margin-top: 30px;
+      font-size: 20px;
+      color: var(--gold);
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .service-card:hover .service-arrow { opacity: 1; transform: translateX(0); }
+
+    /* ABOUT */
+    .about-section { background: var(--black); }
+    .about-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-frame {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: var(--card);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .about-frame-inner {
+      width: 85%;
+      height: 85%;
+      border: 1px solid rgba(201,168,76,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .about-frame-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 72px;
+      color: rgba(201,168,76,0.15);
+      letter-spacing: 6px;
+    }
+    .about-frame-sub {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(201,168,76,0.3);
+    }
+    .about-corner {
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: var(--gold);
+      border-style: solid;
+      opacity: 0.5;
+    }
+    .about-corner.tl { top: 16px; left: 16px; border-width: 1px 0 0 1px; }
+    .about-corner.tr { top: 16px; right: 16px; border-width: 1px 1px 0 0; }
+    .about-corner.bl { bottom: 16px; left: 16px; border-width: 0 0 1px 1px; }
+    .about-corner.br { bottom: 16px; right: 16px; border-width: 0 1px 1px 0; }
+    .about-badge {
+      position: absolute;
+      bottom: -20px;
+      right: -20px;
+      background: var(--gold);
+      color: var(--black);
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+    }
+    .about-badge .big { font-size: 28px; line-height: 1; }
+    .about-badge .small { font-size: 10px; letter-spacing: 1px; text-align: center; line-height: 1.2; }
+    .about-text p {
+      font-size: 16px;
+      line-height: 1.85;
+      color: rgba(245,242,238,0.65);
+      margin-bottom: 24px;
+    }
+    .about-text p strong {
+      color: var(--white);
+      font-weight: 500;
+    }
+    .about-divider {
+      width: 60px; height: 1px;
+      background: var(--gold);
+      margin: 36px 0;
+    }
+    .about-highlight {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--gold-light);
+      line-height: 1.5;
+      margin-bottom: 36px;
+    }
+
+    /* CONTACT */
+    .contact-section {
+      background: var(--off-black);
+      border-top: 1px solid var(--border);
+    }
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      align-items: start;
+    }
+    .contact-left p {
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--muted);
+      margin-bottom: 48px;
+      max-width: 400px;
+    }
+    .contact-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--gold);
+      color: var(--black);
+      padding: 18px 36px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: none;
+      transition: background 0.3s, transform 0.2s;
+      align-self: flex-start;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateX(4px); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: 18px 36px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: none;
+      transition: border-color 0.3s, transform 0.2s;
+      align-self: flex-start;
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold); transform: translateX(4px); }
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      padding-top: 20px;
+    }
+    .contact-item-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .contact-item-value {
+      font-size: 16px;
+      color: var(--white);
+      text-decoration: none;
+      transition: color 0.3s;
+      display: block;
+      line-height: 1.8;
+    }
+    .contact-item-value:hover { color: var(--gold); }
+    .contact-divider { width: 100%; height: 1px; background: var(--border); }
+
+    /* FOOTER */
+    footer {
+      background: var(--black);
+      border-top: 1px solid var(--border);
+      padding: 36px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 4px;
+      color: var(--white);
+    }
+    .footer-logo span { color: var(--gold); }
+    .footer-copy {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+    .footer-social {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-social a {
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-social a:hover { color: var(--gold); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* VIDEO MODAL */
+    .video-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8,8,8,0.95);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+    .video-modal.active {
+      display: flex;
+    }
+    .video-modal-content {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      aspect-ratio: 16/9;
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .video-modal iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .video-modal-close {
+      position: absolute;
+      top: -50px;
+      right: 0;
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 12px 24px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+    }
+    .video-modal-close:hover {
+      background: var(--gold);
+      color: var(--black);
+    }
+
+    /* MOBILE */
+    @media (max-width: 900px) {
+      nav { padding: 24px 24px;  position: fixed; top: -70px; left: 0; right: 0; }
+      .nav-links { display: none; }
+      .nav-logo img { height: 195px; }
+      .hero { padding: 0 24px 60px; }
+      .hero-stats { display: none; }
+      section { padding: 80px 24px; }
+      .work-grid { grid-template-columns: 1fr; }
+      .work-item.featured { grid-column: auto; }
+      .services-grid { grid-template-columns: 1fr; }
+      .about-inner { grid-template-columns: 1fr; gap: 48px; }
+      .about-frame { aspect-ratio: 4/3; }
+      .contact-inner { grid-template-columns: 1fr; gap: 60px; }
+      footer { flex-direction: column; gap: 20px; text-align: center; }
+      .play-button { width: 60px; height: 60px; }
+      .play-button::after {
+        border-left: 18px solid var(--black);
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid transparent;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CUSTOM CURSOR -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- VIDEO MODAL -->
+  <div class="video-modal" id="videoModal">
+    <div class="video-modal-content">
+      <button class="video-modal-close" onclick="closeVideoModal()">Close ×</button>
+      <iframe id="modalVideo" src="" title="Video Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <img src="logo.png.png" alt="20ne Studio Logo">
+    </a>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">Book a Project</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-line"></div>
+
+    <div class="hero-eyebrow">Lagos, Nigeria — Cinematic Visuals</div>
+
+    <h1 class="hero-title">
+      20NE<br>
+      <span class="outline">STU</span><span class="gold">DIO</span>
+    </h1>
+
+    <div class="hero-bottom">
+      <p class="hero-tagline">We capture stories through cinematic visuals</p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number">2</span>
+          <span class="stat-label">Audiences Served</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">6</span>
+          <span class="stat-label">Service Types</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">∞</span>
+          <span class="stat-label">Stories to Tell</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-section">
+    <div class="marquee-track">
+      <div class="marquee-item"><span class="dot"></span> Visualizers</div>
+      <div class="marquee-item"><span class="dot"></span> Brand Campaigns</div>
+      <div class="marquee-item"><span class="dot"></span> Short Documentaries</div>
+      <div class="marquee-item"><span class="dot"></span> Product Photography</div>
+      <div class="marquee-item"><span class="dot"></span> Cover Art Visuals</div>
+      <div class="marquee-item"><span class="dot"></span> Social Media Ads</div>
+      <div class="marquee-item"><span class="dot"></span> Lagos Nigeria</div>
+      <div class="marquee-item"><span class="dot"></span> Visualizers</div>
+      <div class="marquee-item"><span class="dot"></span> Brand Campaigns</div>
+      <div class="marquee-item"><span class="dot"></span> Short Documentaries</div>
+      <div class="marquee-item"><span class="dot"></span> Product Photography</div>
+      <div class="marquee-item"><span class="dot"></span> Cover Art Visuals</div>
+      <div class="marquee-item"><span class="dot"></span> Social Media Ads</div>
+      <div class="marquee-item"><span class="dot"></span> Lagos Nigeria</div>
+    </div>
+  </div>
+
+  <!-- WORK -->
+  <section class="work-section" id="work">
+    <div class="section-label reveal">Selected Work</div>
+    <h2 class="section-title reveal reveal-delay-1">OUR<br>PROJECTS</h2>
+
+    <div class="work-grid">
+
+      <div class="work-item featured reveal reveal-delay-2">
+        <div class="video-container">
+          <div class="video-thumbnail" onclick="openVideoModal('Y4wG4mGWvRg')" style="background-image: url('https://img.youtube.com/vi/Y4wG4mGWvRg/maxresdefault.jpg');">
+            <div class="play-button"></div>
+            <span class="video-duration">WATCH NOW</span>
+          </div>
+        </div>
+        <div class="work-item-overlay">
+          <span class="work-tag">Featured Project</span>
+          <span class="work-title-overlay">Cinematic Visual</span>
+        </div>
+      </div>
+
+      <div class="work-item reveal reveal-delay-3">
+        <div class="video-container">
+          <div class="video-thumbnail" onclick="openVideoModal('FfDQv8_fJ2s')" style="background-image: url('https://img.youtube.com/vi/FfDQv8_fJ2s/maxresdefault.jpg');">
+            <div class="play-button"></div>
+            <span class="video-duration">WATCH NOW</span>
+          </div>
+        </div>
+        <div class="work-item-overlay">
+          <span class="work-tag">Visual Content</span>
+          <span class="work-title-overlay">20ne Studio Production</span>
+        </div>
+      </div>
+
+      <div class="work-item reveal reveal-delay-4">
+        <div class="video-container">
+          <div class="video-thumbnail" onclick="openVideoModal('t23BanGnLio')" style="background-image: url('https://img.youtube.com/vi/t23BanGnLio/maxresdefault.jpg');">
+            <div class="play-button"></div>
+            <span class="video-duration">WATCH NOW</span>
+          </div>
+        </div>
+        <div class="work-item-overlay">
+          <span class="work-tag">Cinematic Visuals</span>
+          <span class="work-title-overlay">20ne Studio Production</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-label reveal">What We Do</div>
+    <h2 class="section-title reveal reveal-delay-1">OUR<br>SERVICES</h2>
+
+    <div class="services-grid">
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-number">01</div>
+        <div class="service-name">Visualizers & Rollout Content</div>
+        <p class="service-desc">Cinematic visuals built around your music. Consistent content that keeps your audience engaged across every release.</p>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-number">02</div>
+        <div class="service-name">Short Documentaries</div>
+        <p class="service-desc">Tell the story behind the music. Behind-the-scenes, artist profiles, and short-form docs with intentional creative direction.</p>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-number">03</div>
+        <div class="service-name">Cover Art Visuals</div>
+        <p class="service-desc">Styled photo shoots built around your single, EP, or album concept. Every frame is a world that reflects your sound.</p>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-number">04</div>
+        <div class="service-name">Social Media Ad Videos</div>
+        <p class="service-desc">Short-form promotional videos for Instagram and TikTok that stop the scroll. Built for performance and brand identity.</p>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-number">05</div>
+        <div class="service-name">Brand Campaign Visuals</div>
+        <p class="service-desc">Full creative video concepts built around your product launch or marketing campaign. Strategy meets aesthetics.</p>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card reveal reveal-delay-4">
+        <div class="service-number">06</div>
+        <div class="service-name">Product Photography</div>
+        <p class="service-desc">High quality, professionally styled product photos for your social media, website, and paid ads. Your product, elevated.</p>
+        <div class="service-arrow">→</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about-section" id="about">
+    <div class="about-inner">
+      <div class="about-visual reveal">
+        <div class="about-frame">
+          <div class="about-corner tl"></div>
+          <div class="about-corner tr"></div>
+          <div class="about-corner bl"></div>
+          <div class="about-corner br"></div>
+          <div class="about-frame-inner">
+            <div class="about-frame-logo">20NE</div>
+            <div class="about-frame-sub">Visual Studio</div>
+          </div>
+        </div>
+        <div class="about-badge">
+          <span class="big">LGS</span>
+          <span class="small">LAGOS NIGERIA</span>
+        </div>
+      </div>
+
+      <div class="about-text">
+        <div class="section-label reveal">Our Story</div>
+        <h2 class="section-title reveal reveal-delay-1" style="margin-bottom: 30px;">ABOUT<br>20NE</h2>
+        <p class="about-highlight reveal reveal-delay-2">"Every frame is a decision. Every cut is an intention."</p>
+        <p class="reveal reveal-delay-2">
+          <strong>20ne Studio</strong> is a Lagos-based creative visual studio. We work with emerging music artists and brands who are serious about the way they look online.
+        </p>
+        <div class="about-divider reveal reveal-delay-3"></div>
+        <p class="reveal reveal-delay-3">
+          We understand that in today's music industry, promoting a song requires <strong>multiple pieces of visual content</strong> — not just one music video. We build the full visual world around your release.
+        </p>
+        <p class="reveal reveal-delay-4">
+          For brands, we create <strong>creative, professional visual content</strong> for ads and campaigns — the quality of a large agency, at a rate that makes sense for growing businesses in Lagos.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="contact">
+    <div class="contact-inner">
+      <div class="contact-left">
+        <div class="section-label reveal">Get in Touch</div>
+        <h2 class="section-title reveal reveal-delay-1">LET'S<br>CREATE</h2>
+        <p class="reveal reveal-delay-2">
+          Ready to build something cinematic? Whether you're an artist about to drop a new song or a brand launching a campaign — we want to hear about it.
+        </p>
+        <div class="contact-buttons reveal reveal-delay-3">
+          <a href="https://wa.me/2348109273326" target="_blank" class="btn-primary">
+            WhatsApp Us →
+          </a>
+          <a href="https://instagram.com/20ne" target="_blank" class="btn-secondary">
+            Follow on Instagram →
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-info reveal reveal-delay-2">
+        <div>
+          <div class="contact-item-label">WhatsApp</div>
+          <a href="https://wa.me/2348109273326" target="_blank" class="contact-item-value">+234 810 927 3326</a>
+          <a href="https://wa.me/2349130720614" target="_blank" class="contact-item-value">+234 913 072 0614</a>
+        </div>
+        <div class="contact-divider"></div>
+        <div>
+          <div class="contact-item-label">Instagram</div>
+          <a href="https://instagram.com/20ne" target="_blank" class="contact-item-value">@20ne</a>
+        </div>
+        <div class="contact-divider"></div>
+        <div>
+          <div class="contact-item-label">Location</div>
+          <span class="contact-item-value">Lagos, Nigeria</span>
+        </div>
+        <div class="contact-divider"></div>
+        <div>
+          <div class="contact-item-label">We Work With</div>
+          <span class="contact-item-value">Emerging Music Artists & Brands</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">20<span>NE</span> STUDIO</div>
+    <div class="footer-copy">© 2025 20ne Studio. Lagos, Nigeria.</div>
+    <div class="footer-social">
+      <a href="https://instagram.com/20ne" target="_blank">Instagram</a>
+      <a href="https://wa.me/2348109273326" target="_blank">WhatsApp</a>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      cursor.style.left = mouseX + 'px';
+      cursor.style.top = mouseY + 'px';
+    });
+    function animateRing() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    // Video Modal Functions
+    function openVideoModal(videoId) {
+      const modal = document.getElementById('videoModal');
+      const iframe = document.getElementById('modalVideo');
+      iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('videoModal');
+      const iframe = document.getElementById('modalVideo');
+      iframe.src = '';
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // Close modal on escape key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeVideoModal();
+    });
+
+    // Close modal on background click
+    document.getElementById('videoModal').addEventListener('click', e => {
+      if (e.target.id === 'videoModal') closeVideoModal();
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
